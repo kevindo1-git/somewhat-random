@@ -104,16 +104,40 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       background: var(--panel-bg);
       border: 1px solid var(--border-dim);
       border-bottom: 2px solid var(--crimson);
-      padding: 6px 18px;
+      padding: 6px 16px;
       border-radius: 4px;
       font-family: 'Share Tech Mono', monospace;
       letter-spacing: 1px;
       text-shadow: 0 0 8px rgba(255, 30, 39, 0.6);
       white-space: nowrap;
+    }
+
+    #elevator-banner {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 30, 39, 0.22);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 5px 18px;
+      border-radius: 4px;
+      display: none;
+      letter-spacing: 2px;
+      box-shadow: 0 0 18px rgba(255, 204, 0, 0.55);
+      animation: pulseGold 0.8s infinite alternate;
+    }
+
+    @keyframes pulseGold {
+      from { transform: translateX(-50%) scale(1.0); }
+      to { transform: translateX(-50%) scale(1.04); }
     }
 
     .top-stat span.label {
@@ -168,7 +192,7 @@
 
     #dual-wield-banner {
       position: absolute;
-      top: 58px;
+      top: 96px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(255, 204, 0, 0.16);
@@ -712,6 +736,52 @@
       to { transform: translateY(3px); }
     }
 
+    /* STAGE CLEAR TALLY SCREEN */
+    #tally-screen {
+      display: none;
+      z-index: 36;
+      background: radial-gradient(circle at center, rgba(25, 8, 12, 0.94) 0%, rgba(4, 2, 3, 0.98) 100%);
+    }
+
+    .tally-box {
+      width: min(640px, 92vw);
+      background: rgba(10, 6, 8, 0.92);
+      border: 2px solid var(--crimson);
+      box-shadow: 0 0 36px rgba(255, 30, 39, 0.4);
+      border-radius: 6px;
+      padding: 24px 28px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .tally-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 18px;
+    }
+
+    .tally-rank-pill {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: 24px;
+      padding: 2px 12px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tally-final-rank {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 76px;
+      font-weight: 700;
+      font-style: italic;
+      line-height: 1;
+      margin: 14px 0;
+      text-shadow: 0 0 28px currentColor;
+    }
+
     @media (max-width: 768px) {
       #style-panel { width: 200px; top: 64px; right: 10px; padding: 8px; }
       #style-letter { font-size: 30px; }
@@ -729,13 +799,14 @@
   <!-- IN-GAME HUD -->
   <div id="hud">
     <div id="top-hud">
-      <div class="top-stat"><span class="label">WAVE</span><span class="val" id="hud-wave">1</span></div>
+      <div class="top-stat"><span class="label">STAGE</span><span class="val" id="hud-stage">0-1</span></div>
+      <div class="top-stat"><span class="label">WAVE</span><span class="val" id="hud-wave">1/2</span></div>
       <div class="top-stat"><span class="label">HOSTILES</span><span class="val" id="hud-enemies">0</span></div>
-      <div class="top-stat"><span class="label">KILLS</span><span class="val" id="hud-kills">0</span></div>
-      <div class="top-stat"><span class="label">SCORE</span><span class="val" id="hud-score">0</span></div>
+      <div class="top-stat"><span class="label">TIME</span><span class="val" id="hud-time">00:00.0</span></div>
       <div class="top-stat"><span class="label" style="color:#00ff88;">[TAB/T] TERMINAL</span></div>
     </div>
 
+    <div id="elevator-banner">▲ HELL ELEVATOR OPEN // STEP INTO NORTH GATE ▲</div>
     <div id="dual-wield-banner">DUAL WIELD ACTIVE // 30.0s</div>
 
     <!-- Center Dynamic Reticle -->
@@ -867,18 +938,47 @@
     <div class="terminal-frame">
       <div class="term-header">
         <div>
-          <div class="term-title">// CYBER GRIND TERMINAL //</div>
-          <div style="font-size:12px; color:#77b396;">CONFIGURE WEAPON ALTERNATES, ARMS, ITEMS, POWER-UPS &amp; SANDBOX</div>
+          <div class="term-title">// HELL TERMINAL // STAGE &amp; ARSENAL SELECT //</div>
+          <div style="font-size:12px; color:#77b396;">WARP TO ANY OF THE 6 STAGES, EQUIP WEAPONS/ARMS, OR SPAWN ITEMS &amp; BOSSES</div>
         </div>
         <div class="term-tabs">
-          <button class="term-tab-btn active" data-tab="weapons">WEAPONS &amp; ARMS</button>
-          <button class="term-tab-btn" data-tab="items">ITEMS &amp; POWER-UPS</button>
-          <button class="term-tab-btn" data-tab="enemies">SPAWN ENEMIES</button>
-          <button class="term-tab-btn" data-tab="cheats">SANDBOX &amp; SETTINGS</button>
+          <button class="term-tab-btn active" data-tab="stages">STAGES (6)</button>
+          <button class="term-tab-btn" data-tab="weapons">ARSENAL &amp; ARMS</button>
+          <button class="term-tab-btn" data-tab="items">ITEMS &amp; SPAWNER</button>
           <button class="term-tab-btn" id="btn-close-terminal" style="border-color:#ff1e27; color:#ff1e27;">RESUME [ESC]</button>
         </div>
       </div>
       <div id="terminal-body"></div>
+    </div>
+  </div>
+
+  <!-- STAGE CLEAR TALLY SCREEN -->
+  <div class="overlay-screen" id="tally-screen">
+    <div class="tally-box">
+      <div class="boot-mantra" id="tally-stage-title" style="font-size:22px; margin-bottom:12px;">0-1: INTO THE FIRE // COMPLETE</div>
+      <div class="tally-row">
+        <span>TIME</span>
+        <span><span id="tally-time-val">00:42.5</span> &nbsp;<span class="tally-rank-pill" id="tally-time-rank">S</span></span>
+      </div>
+      <div class="tally-row">
+        <span>KILLS</span>
+        <span><span id="tally-kills-val">12</span> &nbsp;<span class="tally-rank-pill" id="tally-kills-rank">S</span></span>
+      </div>
+      <div class="tally-row">
+        <span>STYLE</span>
+        <span><span id="tally-style-val">4850</span> &nbsp;<span class="tally-rank-pill" id="tally-style-rank">S</span></span>
+      </div>
+      <div class="tally-row" style="border-bottom:none;">
+        <span>RESTARTS</span>
+        <span id="tally-restarts-val" style="color:#00f0ff;">0 (NO DAMAGE/DEATH BONUS ELIGIBLE)</span>
+      </div>
+      <div style="margin-top:10px; font-size:13px; color:#aaa; letter-spacing:3px;">FINAL RANK</div>
+      <div class="tally-final-rank" id="tally-final-rank" style="color:#ffcc00;">P</div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px;">
+        <button class="btn-ultra" id="btn-next-stage">NEXT STAGE ►</button>
+        <button class="btn-ultra" id="btn-replay-stage" style="border-color:#00f0ff;">REPLAY STAGE</button>
+        <button class="btn-ultra" id="btn-tally-terminal" style="border-color:#00ff88;">TERMINAL</button>
+      </div>
     </div>
   </div>
 
@@ -893,8 +993,8 @@
      \  '--'  /
       '||||||'
     </pre>
-    <div class="subtitle-tag" id="death-stats">WAVE 1 // KILLS: 0 // SCORE: 0</div>
-    <button class="btn-ultra" id="btn-restart-death">PRESS [R] OR CLICK TO RESTART</button>
+    <div class="subtitle-tag" id="death-stats">0-1 // KILLS: 0 // SCORE: 0</div>
+    <button class="btn-ultra" id="btn-restart-death">PRESS [R] OR CLICK TO RESTART STAGE</button>
   </div>
 
   <script>
@@ -1227,6 +1327,14 @@
       playJumpPad() {
         this.playTone(220, 1100, 0.25, 'sine', 0.32);
       }
+
+      playTelegraphChime() {
+        this.playTone(1760, 2637, 0.14, 'sine', 0.35);
+      }
+
+      playTeleport() {
+        this.playTone(1200, 220, 0.18, 'sawtooth', 0.32);
+      }
     }
 
     const sfx = new UltraAudio();
@@ -1270,6 +1378,39 @@
             ctx.fillRect(x + 1, y + 1, 30, 2);
           }
         }
+      } else if (type === 'limbo') {
+        ctx.fillStyle = '#1a2639';
+        ctx.fillRect(0, 0, 64, 64);
+        ctx.strokeStyle = '#3e5c76';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(2, 2, 60, 60);
+        ctx.fillStyle = '#273b56';
+        ctx.fillRect(8, 8, 22, 22);
+        ctx.fillRect(34, 34, 22, 22);
+        ctx.fillStyle = '#d4af37';
+        ctx.fillRect(30, 0, 4, 64);
+      } else if (type === 'lust') {
+        ctx.fillStyle = '#160d26';
+        ctx.fillRect(0, 0, 64, 64);
+        ctx.strokeStyle = '#a832ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, 62, 62);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.beginPath();
+        ctx.moveTo(0, 32);
+        ctx.lineTo(64, 32);
+        ctx.stroke();
+      } else if (type === 'heresy') {
+        ctx.fillStyle = '#2b0508';
+        ctx.fillRect(0, 0, 64, 64);
+        ctx.strokeStyle = '#ff1e27';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(2, 2, 60, 60);
+        ctx.fillStyle = '#4a080e';
+        ctx.fillRect(10, 10, 44, 44);
+        ctx.fillStyle = '#ffcc00';
+        ctx.fillRect(28, 12, 8, 40);
+        ctx.fillRect(14, 24, 36, 8);
       } else if (type === 'hazard') {
         ctx.fillStyle = '#181818';
         ctx.fillRect(0, 0, 64, 64);
@@ -1316,8 +1457,130 @@
     }
 
     // ============================================================================
-    // 3. THREE.JS SCENE, RENDERER & CYBER GRIND ARENA WITH ITEMS & PEDESTALS
+    // 3. 6 PLAYABLE STAGES DEFINITIONS & DYNAMIC ARENA BUILDER
     // ============================================================================
+    const STAGES = [
+      {
+        id: '0-1',
+        code: '0-1',
+        name: 'INTO THE FIRE',
+        layer: 'PRELUDE // INDUSTRIAL FOUNDRY',
+        desc: 'Molten steel foundry with catwalks, Blue/Red Skull Secret Vault, and Swordsmachine boss.',
+        skyHex: 0x140402,
+        fogHex: 0x260803,
+        hemiTop: 0xff6633,
+        hemiBot: 0x1a0804,
+        floorType: 'floor',
+        wallType: 'brick',
+        trimType: 'hazard',
+        timeTarget: 65,
+        styleTarget: 2200,
+        waves: [
+          ['FILTH', 'FILTH', 'STRAY', 'DRONE'],
+          ['SWORDSMACHINE', 'FILTH', 'STRAY', 'STREETCLEANER']
+        ]
+      },
+      {
+        id: '0-5',
+        code: '0-5',
+        name: 'CERBERUS',
+        layer: 'PRELUDE // OBSIDIAN CRIMSON TEMPLE',
+        desc: 'Twin Guardian statues awaken. Slaying one enrages the surviving Cerberus!',
+        skyHex: 0x0d0205,
+        fogHex: 0x1c0308,
+        hemiTop: 0xff2244,
+        hemiBot: 0x140206,
+        floorType: 'brick',
+        wallType: 'cybergrid',
+        trimType: 'hazard',
+        timeTarget: 60,
+        styleTarget: 2400,
+        waves: [
+          ['CERBERUS', 'CERBERUS', 'FILTH', 'FILTH']
+        ]
+      },
+      {
+        id: '1-4',
+        code: '1-4',
+        name: 'CLAIR DE LUNE',
+        layer: 'LIMBO // MOONLIT CATHEDRAL COURTYARD',
+        desc: 'Shattered stained-glass courtyard where your crimson mirror rival V2 awaits.',
+        skyHex: 0x07101f,
+        fogHex: 0x0d1b33,
+        hemiTop: 0x66aaff,
+        hemiBot: 0x101828,
+        floorType: 'limbo',
+        wallType: 'limbo',
+        trimType: 'hazard',
+        timeTarget: 75,
+        styleTarget: 2800,
+        waves: [
+          ['DRONE', 'DRONE', 'STRAY', 'SCHISM'],
+          ['V2']
+        ]
+      },
+      {
+        id: '2-4',
+        code: '2-4',
+        name: 'COURT OF THE CORPSE KING',
+        layer: 'LUST // NEON RAIN ROOFTOP',
+        desc: 'High-altitude neon skyline with multi-tier jump pads, Virtues, and Malicious Faces.',
+        skyHex: 0x110524,
+        fogHex: 0x1c083b,
+        hemiTop: 0xc855ff,
+        hemiBot: 0x14062b,
+        floorType: 'lust',
+        wallType: 'cybergrid',
+        trimType: 'hazard',
+        timeTarget: 85,
+        styleTarget: 3200,
+        waves: [
+          ['MAURICE', 'DRONE', 'DRONE', 'STREETCLEANER'],
+          ['VIRTUE', 'VIRTUE', 'SCHISM', 'MAURICE']
+        ]
+      },
+      {
+        id: '6-2',
+        code: '6-2',
+        name: 'AESTHETICS OF HATE',
+        layer: 'HERESY // BLOOD-RED INFERNAL CATHEDRAL',
+        desc: 'Beneath the golden organ pipes of Heresy: duel Gabriel, Judge of Hell.',
+        skyHex: 0x1a0104,
+        fogHex: 0x2e0207,
+        hemiTop: 0xff1e27,
+        hemiBot: 0x220004,
+        floorType: 'heresy',
+        wallType: 'heresy',
+        trimType: 'hazard',
+        timeTarget: 90,
+        styleTarget: 3500,
+        waves: [
+          ['GABRIEL']
+        ]
+      },
+      {
+        id: 'CG',
+        code: 'CG',
+        name: 'THE CYBER GRIND',
+        layer: 'SIMULATION // ENDLESS ESCALATING WAVES',
+        desc: 'Endless cybernetic combat simulation with escalating enemy combinations.',
+        skyHex: 0x090204,
+        fogHex: 0x160306,
+        hemiTop: 0xff5566,
+        hemiBot: 0x1a080c,
+        floorType: 'floor',
+        wallType: 'brick',
+        trimType: 'hazard',
+        timeTarget: 999,
+        styleTarget: 4000,
+        endless: true,
+        waves: []
+      }
+    ];
+
+    let currentStageIndex = 0;
+    const stageBestRanks = {}; // e.g. { '0-1': 'P', '1-4': 'S' }
+
     const container = document.getElementById('game-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x090204);
@@ -1343,40 +1606,52 @@
     lavaGlowLight.position.set(0, 4, 0);
     scene.add(lavaGlowLight);
 
-    // Torch dynamic hand light
     const torchLight = new THREE.PointLight(0xff8822, 0, 26);
     scene.add(torchLight);
 
-    const floorTex = createPSXTexture('floor');
-    floorTex.repeat.set(18, 18);
-    const brickTex = createPSXTexture('brick');
-    brickTex.repeat.set(6, 4);
-    const hazardTex = createPSXTexture('hazard');
-    hazardTex.repeat.set(8, 1);
-    const lavaTex = createPSXTexture('lava');
-    lavaTex.repeat.set(24, 24);
-    const gridTex = createPSXTexture('cybergrid');
-    gridTex.repeat.set(8, 8);
+    const texBank = {
+      floor: createPSXTexture('floor'),
+      brick: createPSXTexture('brick'),
+      limbo: createPSXTexture('limbo'),
+      lust: createPSXTexture('lust'),
+      heresy: createPSXTexture('heresy'),
+      hazard: createPSXTexture('hazard'),
+      lava: createPSXTexture('lava'),
+      cybergrid: createPSXTexture('cybergrid')
+    };
+    texBank.floor.repeat.set(18, 18);
+    texBank.brick.repeat.set(6, 4);
+    texBank.limbo.repeat.set(12, 12);
+    texBank.lust.repeat.set(14, 14);
+    texBank.heresy.repeat.set(12, 12);
+    texBank.hazard.repeat.set(8, 1);
+    texBank.lava.repeat.set(24, 24);
+    texBank.cybergrid.repeat.set(8, 8);
 
-    const matFloor = new THREE.MeshLambertMaterial({ map: floorTex });
-    const matBrick = new THREE.MeshLambertMaterial({ map: brickTex });
-    const matHazard = new THREE.MeshLambertMaterial({ map: hazardTex });
-    const matLava = new THREE.MeshBasicMaterial({ map: lavaTex });
-    const matGrid = new THREE.MeshLambertMaterial({ map: gridTex });
+    const matLava = new THREE.MeshBasicMaterial({ map: texBank.lava });
+
+    const arenaGroup = new THREE.Group();
+    scene.add(arenaGroup);
 
     const colliders = [];
     const jumpPads = [];
     const hookpoints = [];
-    const pedestals = []; // Blue Skull Pedestal, Red Skull Pedestal, Torch Brazier
+    const pedestals = [];
     let terminalKioskPos = new THREE.Vector3(0, 1.5, 32);
     let vaultGateCollider = null;
     let vaultGateMesh = null;
+
+    // Hell Elevator Exit Gate (North End of Arena)
+    let elevatorOpen = false;
+    let elevatorPortalMesh = null;
+    let elevatorBeaconLight = null;
+    const elevatorTriggerPos = new THREE.Vector3(0, 1.5, -34.5);
 
     function addArenaBox(w, h, d, x, y, z, mat, options = {}) {
       const geo = new THREE.BoxGeometry(w, h, d);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(x, y, z);
-      scene.add(mesh);
+      arenaGroup.add(mesh);
 
       if (!options.noCollide) {
         const col = {
@@ -1395,24 +1670,68 @@
       return { mesh, col: null };
     }
 
-    function buildArena() {
-      // Lower Lava Pit Floor
+    function buildStageGeometry(stageCfg) {
+      arenaGroup.clear();
+      colliders.length = 0;
+      jumpPads.length = 0;
+      hookpoints.length = 0;
+      pedestals.length = 0;
+      vaultGateCollider = null;
+      vaultGateMesh = null;
+      elevatorOpen = false;
+
+      scene.background.setHex(stageCfg.skyHex);
+      scene.fog.color.setHex(stageCfg.fogHex);
+      hemiLight.color.setHex(stageCfg.hemiTop);
+      hemiLight.groundColor.setHex(stageCfg.hemiBot);
+      lavaGlowLight.color.setHex(stageCfg.hemiTop);
+
+      const matFloor = new THREE.MeshLambertMaterial({ map: texBank[stageCfg.floorType] || texBank.floor });
+      const matWall = new THREE.MeshLambertMaterial({ map: texBank[stageCfg.wallType] || texBank.brick });
+      const matTrim = new THREE.MeshLambertMaterial({ map: texBank[stageCfg.trimType] || texBank.hazard });
+      const matGrid = new THREE.MeshLambertMaterial({ map: texBank.cybergrid });
+
+      // Lower Hazard Pit Floor
       addArenaBox(220, 2, 220, 0, -4.5, 0, matLava, { isLava: true });
 
-      // Main Cyber Grind Combat Platform (76 x 76)
+      // Main Combat Platform (76 x 76)
       addArenaBox(76, 4, 76, 0, -2, 0, matFloor);
 
-      // Hazard Trim Borders
-      addArenaBox(76, 0.4, 2, 0, 0.2, 37, matHazard);
-      addArenaBox(76, 0.4, 2, 0, 0.2, -37, matHazard);
-      addArenaBox(2, 0.4, 72, 37, 0.2, 0, matHazard);
-      addArenaBox(2, 0.4, 72, -37, 0.2, 0, matHazard);
+      // Trim Borders
+      addArenaBox(76, 0.4, 2, 0, 0.2, 37, matTrim);
+      addArenaBox(76, 0.4, 2, 0, 0.2, -37, matTrim);
+      addArenaBox(2, 0.4, 72, 37, 0.2, 0, matTrim);
+      addArenaBox(2, 0.4, 72, -37, 0.2, 0, matTrim);
 
-      // Central Raised Blood Dais
-      addArenaBox(16, 1.5, 16, 0, 0.75, 0, matGrid);
-      addArenaBox(10, 1.5, 10, 0, 2.25, 0, matBrick);
+      // Stage-Specific Architectural Landmarks!
+      if (stageCfg.id === '0-5') {
+        // Obsidian Crimson Temple: Twin Altar Pedestals & Central Blood Pool
+        addArenaBox(18, 1.2, 18, 0, 0.6, 0, matWall);
+        addArenaBox(6, 2.2, 6, -12, 1.1, -14, matTrim);
+        addArenaBox(6, 2.2, 6, 12, 1.1, -14, matTrim);
+      } else if (stageCfg.id === '1-4') {
+        // Clair de Lune: Moonlit Courtyard Fountain & Balconies
+        addArenaBox(12, 1.4, 12, 0, 0.7, 0, matWall);
+        addArenaBox(3, 5.5, 3, 0, 3.2, 0, matTrim, { isWall: true });
+      } else if (stageCfg.id === '2-4') {
+        // Lust Rooftop: Multi-Tier Skyscraper Platforms
+        addArenaBox(14, 1.5, 14, 0, 5.5, 0, matGrid);
+        addArenaBox(10, 1.5, 10, -18, 11.0, 0, matGrid);
+        addArenaBox(10, 1.5, 10, 18, 11.0, 0, matGrid);
+      } else if (stageCfg.id === '6-2') {
+        // Aesthetics of Hate: Infernal Cathedral Dais & Golden Organ Pipes
+        addArenaBox(22, 1.4, 22, 0, 0.7, 0, matWall);
+        for (let p = -5; p <= 5; p++) {
+          const pipeH = 18 + (5 - Math.abs(p)) * 3.5;
+          addArenaBox(1.4, pipeH, 1.4, p * 2.4, pipeH / 2 + 10, -39, new THREE.MeshBasicMaterial({ color: 0xd4af37 }), { noCollide: true });
+        }
+      } else {
+        // 0-1 & Cyber Grind: Central Raised Blood Dais
+        addArenaBox(16, 1.5, 16, 0, 0.75, 0, matGrid);
+        addArenaBox(10, 1.5, 10, 0, 2.25, 0, matWall);
+      }
 
-      // 4 Tall Brutalist Wall-Jump Pillars
+      // 4 Tall Wall-Jump Pillars
       const pillarPositions = [
         [-19, 13, -19],
         [19, 13, -19],
@@ -1420,8 +1739,8 @@
         [19, 13, 19]
       ];
       pillarPositions.forEach(([px, py, pz]) => {
-        addArenaBox(5.5, 26, 5.5, px, py, pz, matBrick, { isWall: true });
-        addArenaBox(6.2, 1.2, 6.2, px, 26.2, pz, matHazard);
+        addArenaBox(5.5, 26, 5.5, px, py, pz, matWall, { isWall: true });
+        addArenaBox(6.2, 1.2, 6.2, px, 26.2, pz, matTrim);
       });
 
       // Elevated Catwalk Bridges
@@ -1431,10 +1750,10 @@
       addArenaBox(7, 1.4, 28, 28, 9.5, 0, matGrid);
 
       // Outer Cathedral Wall-Jump Monoliths
-      addArenaBox(32, 22, 2.5, 0, 11, -44, matBrick, { isWall: true });
-      addArenaBox(32, 22, 2.5, 0, 11, 44, matBrick, { isWall: true });
-      addArenaBox(2.5, 22, 32, -44, 11, 0, matBrick, { isWall: true });
-      addArenaBox(2.5, 22, 32, 44, 11, 0, matBrick, { isWall: true });
+      addArenaBox(32, 22, 2.5, 0, 11, -44, matWall, { isWall: true });
+      addArenaBox(32, 22, 2.5, 0, 11, 44, matWall, { isWall: true });
+      addArenaBox(2.5, 22, 32, -44, 11, 0, matWall, { isWall: true });
+      addArenaBox(2.5, 22, 32, 44, 11, 0, matWall, { isWall: true });
 
       // 4 Cyan Bounce Pads in the Corners
       const padCoords = [
@@ -1448,17 +1767,17 @@
       padCoords.forEach(([jx, jy, jz]) => {
         const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 0.4, 16), padMat);
         pad.position.set(jx, jy, jz);
-        scene.add(pad);
+        arenaGroup.add(pad);
 
         const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.12, 8, 20), ringMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.set(jx, jy + 0.5, jz);
-        scene.add(ring);
+        arenaGroup.add(ring);
 
         jumpPads.push({ x: jx, y: jy, z: jz, radius: 2.8, ring });
       });
 
-      // 6 Floating Whiplash Hookpoints (Green/Blue Slingshot Anchors)
+      // 6 Floating Whiplash Hookpoints
       const hookCoords = [
         [0, 18, 0],
         [-19, 29, -19],
@@ -1478,17 +1797,17 @@
           new THREE.MeshBasicMaterial({ color: 0x00f0ff })
         );
         core.add(halo);
-        scene.add(core);
+        arenaGroup.add(core);
         hookpoints.push({ pos: new THREE.Vector3(hx, hy, hz), mesh: core, halo });
       });
 
-      // Skull Pedestals & Secret Vault at North Catwalk (0, 10.2, -30)
+      // Skull Pedestals & Secret Vault at North Catwalk
       const pedBlueMesh = new THREE.Mesh(
         new THREE.BoxGeometry(1.4, 1.4, 1.4),
         new THREE.MeshLambertMaterial({ color: 0x0055cc })
       );
       pedBlueMesh.position.set(-4, 10.9, -29);
-      scene.add(pedBlueMesh);
+      arenaGroup.add(pedBlueMesh);
       pedestals.push({ type: 'BLUE_SKULL', pos: new THREE.Vector3(-4, 11.8, -29), mesh: pedBlueMesh, activated: false });
 
       const pedRedMesh = new THREE.Mesh(
@@ -1496,24 +1815,40 @@
         new THREE.MeshLambertMaterial({ color: 0xcc1122 })
       );
       pedRedMesh.position.set(4, 10.9, -29);
-      scene.add(pedRedMesh);
+      arenaGroup.add(pedRedMesh);
       pedestals.push({ type: 'RED_SKULL', pos: new THREE.Vector3(4, 11.8, -29), mesh: pedRedMesh, activated: false });
 
-      // Torch Brazier on Central Dais
+      // Torch Brazier
       const brazierMesh = new THREE.Mesh(
         new THREE.CylinderGeometry(0.9, 0.6, 1.2, 10),
         new THREE.MeshLambertMaterial({ color: 0xff7700 })
       );
       brazierMesh.position.set(0, 3.6, -3.5);
-      scene.add(brazierMesh);
+      arenaGroup.add(brazierMesh);
       pedestals.push({ type: 'TORCH', pos: new THREE.Vector3(0, 4.4, -3.5), mesh: brazierMesh, activated: false });
 
-      // Secret Vault Cage on North Catwalk (Unlocks when Blue + Red Skulls placed!)
+      // Secret Vault Cage
       const vaultBox = addArenaBox(4.5, 4.5, 3.5, 0, 12.4, -30.5, new THREE.MeshBasicMaterial({ color: 0xffcc00, wireframe: true }));
       vaultGateMesh = vaultBox.mesh;
       vaultGateCollider = vaultBox.col;
 
-      // Retro-CRT Cyber Grind Terminal Kiosk at South Edge (0, 0, 33)
+      // HELL ELEVATOR EXIT GATE (North Ground Edge: 0, 0, -35)
+      addArenaBox(0.8, 6.2, 2.2, -3.2, 3.1, -35, matWall);
+      addArenaBox(0.8, 6.2, 2.2, 3.2, 3.1, -35, matWall);
+      addArenaBox(7.2, 0.8, 2.2, 0, 6.4, -35, matTrim);
+
+      elevatorPortalMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(5.4, 5.8, 0.6),
+        new THREE.MeshBasicMaterial({ color: 0x330808, transparent: true, opacity: 0.55 })
+      );
+      elevatorPortalMesh.position.set(0, 2.9, -35.2);
+      arenaGroup.add(elevatorPortalMesh);
+
+      elevatorBeaconLight = new THREE.PointLight(0xff1e27, 0, 22);
+      elevatorBeaconLight.position.set(0, 3.5, -33.5);
+      arenaGroup.add(elevatorBeaconLight);
+
+      // Retro-CRT Terminal Kiosk at South Edge
       addArenaBox(2.4, 3.2, 1.4, 0, 1.6, 33.5, new THREE.MeshLambertMaterial({ color: 0x1a2622 }));
       const screenMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(1.8, 1.4),
@@ -1521,21 +1856,21 @@
       );
       screenMesh.position.set(0, 2.2, 32.78);
       screenMesh.rotation.y = Math.PI;
-      scene.add(screenMesh);
+      arenaGroup.add(screenMesh);
       terminalKioskPos.set(0, 1.6, 32.5);
 
       // Ambient Background Monoliths
-      const monolithMat = new THREE.MeshBasicMaterial({ color: 0x2a0509, wireframe: true });
+      const monolithMat = new THREE.MeshBasicMaterial({ color: stageCfg.hemiTop, wireframe: true });
       for (let i = 0; i < 16; i++) {
         const angle = (i / 16) * Math.PI * 2;
         const dist = 78 + (i % 3) * 18;
         const m = new THREE.Mesh(new THREE.OctahedronGeometry(5 + (i % 4) * 2, 0), monolithMat);
         m.position.set(Math.cos(angle) * dist, 18 + (i % 5) * 8, Math.sin(angle) * dist);
-        scene.add(m);
+        arenaGroup.add(m);
       }
     }
 
-    buildArena();
+    buildStageGeometry(STAGES[currentStageIndex]);
 
     // ============================================================================
     // 4. ALL 5 WEAPON SLOTS x 3 VARIANTS + ALTERNATE MODES + 4 ARMS VIEWMODELS
@@ -1782,8 +2117,11 @@
     ];
 
     let stylePoints = 0;
+    let totalStageStyle = 0;
     let score = 0;
     let kills = 0;
+    let stageTime = 0;
+    let stageRestarts = 0;
     let wave = 1;
     let waveTransitionTimer = 0;
 
@@ -1815,6 +2153,7 @@
     const heldItemBadgeEl = document.getElementById('held-item-badge');
     const interactPromptEl = document.getElementById('interact-prompt');
     const dualWieldBannerEl = document.getElementById('dual-wield-banner');
+    const elevatorBannerEl = document.getElementById('elevator-banner');
     const styleLetterEl = document.getElementById('style-letter');
     const styleTitleEl = document.getElementById('style-title');
     const styleBarFillEl = document.getElementById('style-bar-fill');
@@ -1848,6 +2187,7 @@
 
     function addStyle(points, label, color = '#ffffff') {
       stylePoints = Math.min(2500, stylePoints + points);
+      totalStageStyle += points;
       score += Math.round(points * (1 + getStyleRankIndex() * 0.25));
 
       const entry = document.createElement('div');
@@ -2024,20 +2364,35 @@
       styleBarFillEl.style.background = rank.color;
 
       // Top Stats
-      document.getElementById('hud-wave').textContent = wave;
+      const stageObj = STAGES[currentStageIndex];
+      document.getElementById('hud-stage').textContent = stageObj.code;
+      document.getElementById('hud-wave').textContent = stageObj.endless ? `${wave}` : `${Math.min(wave, stageObj.waves.length)}/${stageObj.waves.length}`;
       document.getElementById('hud-enemies').textContent = enemies.length;
-      document.getElementById('hud-kills').textContent = kills;
-      document.getElementById('hud-score').textContent = score;
+      document.getElementById('hud-time').textContent = formatStageTime(stageTime);
+
+      elevatorBannerEl.style.display = elevatorOpen ? 'block' : 'none';
 
       // Boss Health Bar
-      const boss = enemies.find((e) => e.type === 'CERBERUS' || e.type === 'SWORDSMACHINE');
+      const boss = enemies.find((e) => e.type === 'CERBERUS' || e.type === 'SWORDSMACHINE' || e.type === 'V2' || e.type === 'GABRIEL');
       if (boss) {
         bossHudEl.style.display = 'block';
-        bossNameEl.textContent = boss.type === 'CERBERUS' ? 'CERBERUS // GUARDIAN OF HELL' : 'SWORDSMACHINE // SCRAPHEAD';
+        const bossTitles = {
+          CERBERUS: 'CERBERUS // GUARDIAN OF HELL',
+          SWORDSMACHINE: 'SWORDSMACHINE // SCRAPHEAD',
+          V2: 'V2 // SUPREME MACHINE RIVAL',
+          GABRIEL: 'GABRIEL // JUDGE OF HELL'
+        };
+        bossNameEl.textContent = bossTitles[boss.type] || boss.type;
         bossBarFillEl.style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
       } else {
         bossHudEl.style.display = 'none';
       }
+    }
+
+    function formatStageTime(sec) {
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, '0')}:${rem < 10 ? '0' : ''}${rem.toFixed(1)}`;
     }
 
     // ============================================================================
@@ -2289,7 +2644,7 @@
           const blueDone = pedestals.find((p) => p.type === 'BLUE_SKULL')?.activated;
           const redDone = pedestals.find((p) => p.type === 'RED_SKULL')?.activated;
           if (blueDone && redDone && vaultGateMesh) {
-            scene.remove(vaultGateMesh);
+            arenaGroup.remove(vaultGateMesh);
             vaultGateMesh = null;
             if (vaultGateCollider) {
               const idx = colliders.indexOf(vaultGateCollider);
@@ -2410,6 +2765,38 @@
         const halo2 = halo1.clone();
         halo2.rotation.y = Math.PI / 2;
         group.add(orb, halo1, halo2);
+      } else if (type === 'V2') {
+        // Crimson Supreme Machine Rival
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.75, 0.6), new THREE.MeshLambertMaterial({ color: 0xcc1122 }));
+        torso.position.y = 1.1;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.65), new THREE.MeshLambertMaterial({ color: 0xaa0d1a }));
+        head.position.y = 2.25;
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.1), new THREE.MeshBasicMaterial({ color: 0xffdd00 }));
+        visor.position.set(0, 2.25, 0.34);
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 0.35), new THREE.MeshBasicMaterial({ color: 0xffcc00 }));
+        wingL.position.set(-0.62, 1.4, -0.2);
+        wingL.rotation.z = 0.35;
+        const wingR = wingL.clone();
+        wingR.position.x = 0.62;
+        wingR.rotation.z = -0.35;
+        group.add(torso, head, visor, wingL, wingR);
+      } else if (type === 'GABRIEL') {
+        // Archangel Gabriel, Judge of Hell
+        const armor = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.2, 0.7), new THREE.MeshLambertMaterial({ color: 0xf0f4f8 }));
+        armor.position.y = 1.4;
+        const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.4, 0.76), new THREE.MeshBasicMaterial({ color: 0xffcc00 }));
+        goldTrim.position.y = 1.8;
+        const helm = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.65), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        helm.position.y = 2.85;
+        const crossVisor = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.1), new THREE.MeshBasicMaterial({ color: 0xffcc00 }));
+        crossVisor.position.set(0, 2.85, 0.34);
+        const wingLeft = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.9, 0.12), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
+        wingLeft.position.set(-1.35, 2.0, -0.3);
+        const wingRight = wingLeft.clone();
+        wingRight.position.x = 1.35;
+        const swordJustice = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.25, 2.5), new THREE.MeshBasicMaterial({ color: 0xffcc00 }));
+        swordJustice.position.set(0.85, 1.3, 0.9);
+        group.add(armor, goldTrim, helm, crossVisor, wingLeft, wingRight, swordJustice);
       }
       return group;
     }
@@ -2428,7 +2815,9 @@
         SWORDSMACHINE: { hp: 280, speed: 13.2, radius: 1.15, height: 3.3, headY: 2.9, attackCd: 1.8 },
         STREETCLEANER: { hp: 65, speed: 11.2, radius: 0.8, height: 2.3, headY: 2.1, attackCd: 0.9 },
         DRONE: { hp: 45, speed: 8.5, radius: 0.8, height: 1.4, headY: 0.2, attackCd: 2.0, flying: true },
-        VIRTUE: { hp: 110, speed: 4.8, radius: 1.1, height: 2.0, headY: 0.2, attackCd: 3.2, flying: true }
+        VIRTUE: { hp: 110, speed: 4.8, radius: 1.1, height: 2.0, headY: 0.2, attackCd: 3.2, flying: true },
+        V2: { hp: 420, speed: 16.5, radius: 0.9, height: 2.5, headY: 2.25, attackCd: 1.35 },
+        GABRIEL: { hp: 520, speed: 15.0, radius: 1.1, height: 3.2, headY: 2.85, attackCd: 1.6, flying: true }
       };
 
       const cfg = configs[type] || configs.FILTH;
@@ -2442,10 +2831,12 @@
         height: cfg.height,
         headY: cfg.headY,
         flying: !!cfg.flying,
+        aiState: 'CHASE',
+        strafeSign: Math.random() < 0.5 ? 1 : -1,
+        enraged: false,
         vel: new THREE.Vector3(),
-        attackTimer: 1.0 + Math.random() * 1.2,
+        attackTimer: 0.9 + Math.random() * 0.9,
         attackCd: cfg.attackCd,
-        chargeBeamTimer: 0,
         dashTimer: 0,
         flashTimer: 0,
         oiledTimer: 0,
@@ -2464,26 +2855,21 @@
     }
 
     function spawnWave(waveNum) {
+      const stageObj = STAGES[currentStageIndex];
       const spawnPoints = [
         new THREE.Vector3(-24, 0.5, -24),
         new THREE.Vector3(24, 0.5, -24),
         new THREE.Vector3(-24, 0.5, 24),
         new THREE.Vector3(24, 0.5, 24),
-        new THREE.Vector3(0, 0.5, -30),
-        new THREE.Vector3(0, 0.5, 30),
-        new THREE.Vector3(-30, 0.5, 0),
-        new THREE.Vector3(30, 0.5, 0)
+        new THREE.Vector3(0, 0.5, -28),
+        new THREE.Vector3(0, 0.5, 26),
+        new THREE.Vector3(-28, 0.5, 0),
+        new THREE.Vector3(28, 0.5, 0)
       ];
 
       let roster = [];
-      if (waveNum === 1) {
-        roster = ['FILTH', 'FILTH', 'FILTH', 'STRAY', 'DRONE'];
-      } else if (waveNum === 2) {
-        roster = ['FILTH', 'STRAY', 'SCHISM', 'STREETCLEANER', 'DRONE'];
-      } else if (waveNum === 3) {
-        roster = ['SWORDSMACHINE', 'FILTH', 'STRAY', 'VIRTUE'];
-      } else if (waveNum % 4 === 0) {
-        roster = ['CERBERUS', 'MAURICE', 'FILTH', 'FILTH', 'STRAY'];
+      if (!stageObj.endless && stageObj.waves[waveNum - 1]) {
+        roster = stageObj.waves[waveNum - 1];
       } else {
         const count = Math.min(12, 4 + waveNum);
         const pool = ['FILTH', 'STRAY', 'SCHISM', 'MAURICE', 'STREETCLEANER', 'DRONE', 'VIRTUE'];
@@ -2494,7 +2880,12 @@
 
       roster.forEach((type, idx) => {
         const sp = spawnPoints[idx % spawnPoints.length].clone();
-        if (type === 'MAURICE' || type === 'DRONE' || type === 'VIRTUE') sp.y = 8.0;
+        if (type === 'V2' || type === 'GABRIEL') sp.set(0, type === 'GABRIEL' ? 6.0 : 1.0, -24);
+        else if (type === 'CERBERUS' && roster.filter((r) => r === 'CERBERUS').length === 2) {
+          sp.set(idx === 0 ? -12 : 12, 2.5, -14);
+        } else if (type === 'MAURICE' || type === 'DRONE' || type === 'VIRTUE') {
+          sp.y = 8.0;
+        }
         spawnEnemy(type, sp);
       });
     }
@@ -2529,10 +2920,22 @@
       scene.remove(enemy.mesh);
       kills++;
 
+      // Twin Cerberus Partner Enrage Mechanic!
+      if (enemy.type === 'CERBERUS') {
+        const survivingCerb = enemies.find((other) => other.type === 'CERBERUS' && !other.enraged);
+        if (survivingCerb) {
+          survivingCerb.enraged = true;
+          survivingCerb.speed *= 1.45;
+          survivingCerb.attackCd *= 0.65;
+          sfx.playTelegraphChime();
+          addStyle(150, '+ENRAGED GUARDIAN', '#ff1e27');
+        }
+      }
+
       if (!player.grounded) addStyle(85, '+AIRSHOT', '#00f0ff');
-      if (enemy.type === 'CERBERUS' || enemy.type === 'SWORDSMACHINE') {
-        addStyle(400, `+${enemy.type} SLAIN`, '#ffcc00');
-        hitstopTimer = 0.08;
+      if (enemy.type === 'CERBERUS' || enemy.type === 'SWORDSMACHINE' || enemy.type === 'V2' || enemy.type === 'GABRIEL') {
+        addStyle(450, `+${enemy.type} SLAIN`, '#ffcc00');
+        hitstopTimer = 0.085;
       } else {
         addStyle(50, wasHeadshot ? '+CRITICAL KILL' : '+KILL', '#ffffff');
       }
@@ -3697,9 +4100,12 @@
         }
       }
 
-      // Context Interaction Prompt (Items, Pedestals, Terminal)
+      // Context Interaction Prompt (Items, Pedestals, Terminal, Hell Elevator)
       let promptText = '';
-      if (player.pos.distanceTo(terminalKioskPos) < 4.5) {
+      if (elevatorOpen && player.pos.distanceTo(elevatorTriggerPos) < 4.5) {
+        triggerStageComplete();
+        return;
+      } else if (player.pos.distanceTo(terminalKioskPos) < 4.5) {
         promptText = 'PRESS [TAB] OR [T] TO ACCESS TERMINAL';
       } else if (heldItem) {
         for (const ped of pedestals) {
@@ -3796,8 +4202,14 @@
     }
 
     // ============================================================================
-    // 12. ENEMY AI & ALL DYNAMIC ENTITIES UPDATE
+    // 12. SMART STATE-MACHINE ENEMY & BOSS AI (VELOCITY PREDICTION & TELEGRAPHS)
     // ============================================================================
+    function predictTargetAim(origin, targetPos, projectileSpeed) {
+      const dist = origin.distanceTo(targetPos);
+      const leadTime = Math.min(0.65, dist / Math.max(10, projectileSpeed));
+      return targetPos.clone().addScaledVector(player.vel, leadTime * 0.65).sub(origin).normalize();
+    }
+
     function updateEnemies(dt) {
       for (const e of enemies) {
         // Crystal of Madness Infighting!
@@ -3814,7 +4226,6 @@
           }
         }
 
-        // Firestarter Napalm Burn DOT
         if (e.burningTimer > 0) {
           e.burningTimer -= dt;
           damageEnemy(e, 18 * dt, e.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)));
@@ -3823,13 +4234,14 @@
         const toTarget = targetPos.clone().sub(e.mesh.position);
         const horizDist = Math.hypot(toTarget.x, toTarget.z);
         const dirXZ = new THREE.Vector3(toTarget.x, 0, toTarget.z).normalize();
+        const rightXZ = new THREE.Vector3(-dirXZ.z, 0, dirXZ.x);
 
         e.mesh.rotation.y = Math.atan2(dirXZ.x, dirXZ.z);
         if (e.flashTimer > 0) {
           e.flashTimer -= dt;
           e.mesh.scale.setScalar(1.06);
         } else {
-          e.mesh.scale.setScalar(1.0);
+          e.mesh.scale.setScalar(e.enraged ? 1.12 : 1.0);
         }
 
         if (!e.flying) e.vel.y -= 30 * dt;
@@ -3838,10 +4250,71 @@
           e.vel.y = (desiredY - e.mesh.position.y) * 2.5;
         }
 
-        // AI Behavior by Type
-        if (e.type === 'FILTH' || e.type === 'STREETCLEANER') {
-          e.vel.x = dirXZ.x * e.speed;
-          e.vel.z = dirXZ.z * e.speed;
+        // BOSS AI: V2 (Supreme Machine Rival)
+        if (e.type === 'V2') {
+          if (e.dashTimer > 0) {
+            e.dashTimer -= dt;
+          } else {
+            e.vel.x = (dirXZ.x * (horizDist > 16 ? 0.65 : -0.35) + rightXZ.x * e.strafeSign * 0.85) * e.speed;
+            e.vel.z = (dirXZ.z * (horizDist > 16 ? 0.65 : -0.35) + rightXZ.z * e.strafeSign * 0.85) * e.speed;
+            e.attackTimer -= dt;
+            if (e.attackTimer <= 0) {
+              e.attackTimer = e.attackCd;
+              e.strafeSign *= -1;
+              e.dashTimer = 0.25;
+              e.vel.x = rightXZ.x * e.strafeSign * 30;
+              e.vel.z = rightXZ.z * e.strafeSign * 30;
+              if (e.mesh.position.y <= 0.1) e.vel.y = 14;
+
+              const origin = e.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+              const aim = predictTargetAim(origin, targetPos.clone().add(new THREE.Vector3(0, 1.1, 0)), 30);
+              // V2 alternates Shotgun Spread & Piercer Revolver Orb
+              if (Math.random() < 0.5) {
+                [-0.14, 0, 0.14].forEach((ang) => {
+                  spawnHellOrb(origin, aim.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang), 28, false);
+                });
+              } else {
+                spawnHellOrb(origin, aim, 34, true);
+              }
+            }
+          }
+        }
+        // BOSS AI: GABRIEL, JUDGE OF HELL
+        else if (e.type === 'GABRIEL') {
+          if (!e.enraged && e.hp <= e.maxHp * 0.5) {
+            e.enraged = true;
+            e.attackCd *= 0.65;
+            e.speed *= 1.3;
+            sfx.playTelegraphChime();
+            triggerScreenFlash('rgba(255, 40, 40, 0.45)', 0.45, 180);
+            addStyle(200, '+GABRIEL ENRAGED (PHASE 2)', '#ff1e27');
+          }
+
+          e.vel.x = (dirXZ.x * 0.6 + rightXZ.x * e.strafeSign * 0.8) * e.speed;
+          e.vel.z = (dirXZ.z * 0.6 + rightXZ.z * e.strafeSign * 0.8) * e.speed;
+          e.attackTimer -= dt;
+          if (e.attackTimer <= 0) {
+            e.attackTimer = e.attackCd;
+            e.strafeSign *= -1;
+            sfx.playTeleport();
+
+            // Teleport behind/flank player + throw parryable golden Justice Blade!
+            const flankAngle = (Math.random() - 0.5) * Math.PI * 1.4;
+            const tpOffset = new THREE.Vector3(-Math.sin(player.yaw + flankAngle), 0, -Math.cos(player.yaw + flankAngle)).multiplyScalar(12);
+            e.mesh.position.set(
+              Math.max(-32, Math.min(32, player.pos.x + tpOffset.x)),
+              Math.max(4, player.pos.y + 3.5),
+              Math.max(-32, Math.min(32, player.pos.z + tpOffset.z))
+            );
+            const origin = e.mesh.position.clone();
+            const aim = predictTargetAim(origin, targetPos.clone().add(new THREE.Vector3(0, 1.1, 0)), 32);
+            spawnHellOrb(origin, aim, 32, true);
+          }
+        }
+        // STANDARD ENEMIES WITH FLANKING & VELOCITY PREDICTION
+        else if (e.type === 'FILTH' || e.type === 'STREETCLEANER') {
+          e.vel.x = (dirXZ.x + rightXZ.x * e.strafeSign * 0.28) * e.speed;
+          e.vel.z = (dirXZ.z + rightXZ.z * e.strafeSign * 0.28) * e.speed;
           e.attackTimer -= dt;
           if (horizDist < 3.4 && e.attackTimer <= 0) {
             e.attackTimer = e.attackCd;
@@ -3850,14 +4323,15 @@
           }
         } else if (e.type === 'STRAY' || e.type === 'DRONE') {
           const approach = horizDist > 16 ? 1 : horizDist < 9 ? -0.7 : 0;
-          e.vel.x = dirXZ.x * e.speed * approach;
-          e.vel.z = dirXZ.z * e.speed * approach;
+          e.vel.x = (dirXZ.x * approach + rightXZ.x * e.strafeSign * 0.45) * e.speed;
+          e.vel.z = (dirXZ.z * approach + rightXZ.z * e.strafeSign * 0.45) * e.speed;
           e.attackTimer -= dt;
           if (e.attackTimer <= 0) {
             e.attackTimer = e.attackCd;
+            e.strafeSign *= -1;
             const origin = e.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0));
-            const aim = targetPos.clone().add(new THREE.Vector3(0, 1.1, 0)).sub(origin);
-            spawnHellOrb(origin, aim, 23, false);
+            const aim = predictTargetAim(origin, targetPos.clone().add(new THREE.Vector3(0, 1.1, 0)), 24);
+            spawnHellOrb(origin, aim, 24, false);
           }
         } else if (e.type === 'SCHISM') {
           e.vel.x = dirXZ.x * e.speed * (horizDist > 14 ? 0.8 : 0.1);
@@ -3866,27 +4340,26 @@
           if (e.attackTimer <= 0) {
             e.attackTimer = e.attackCd;
             const origin = e.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0));
-            const baseAim = targetPos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(origin).normalize();
+            const baseAim = predictTargetAim(origin, targetPos.clone().add(new THREE.Vector3(0, 1.2, 0)), 22);
             [-0.18, 0, 0.18].forEach((angle) => {
-              spawnHellOrb(origin, baseAim.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), angle), 21, false);
+              spawnHellOrb(origin, baseAim.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), angle), 22, false);
             });
           }
         } else if (e.type === 'MAURICE' || e.type === 'VIRTUE') {
-          e.vel.x = dirXZ.x * e.speed * (horizDist > 18 ? 0.7 : -0.2);
-          e.vel.z = dirXZ.z * e.speed * (horizDist > 18 ? 0.7 : -0.2);
+          e.vel.x = (dirXZ.x * (horizDist > 18 ? 0.7 : -0.2) + rightXZ.x * e.strafeSign * 0.5) * e.speed;
+          e.vel.z = (dirXZ.z * (horizDist > 18 ? 0.7 : -0.2) + rightXZ.z * e.strafeSign * 0.5) * e.speed;
           e.attackTimer -= dt;
           if (e.attackTimer <= 0) {
             e.attackTimer = e.attackCd;
             if (e.type === 'VIRTUE') {
-              // Holy Light Pillar
               const pillarPos = targetPos.clone();
               pillarPos.y = 4;
               spawnTracer(pillarPos.clone().add(new THREE.Vector3(0, 16, 0)), pillarPos.clone().add(new THREE.Vector3(0, -4, 0)), 0x88eeff, 0.55, 0.45);
               if (player.pos.distanceTo(targetPos) < 3.0) damagePlayer(20);
             } else {
               const origin = e.mesh.position.clone().add(new THREE.Vector3(0, -0.4, 0));
-              const aim = targetPos.clone().add(new THREE.Vector3(0, 1.1, 0)).sub(origin);
-              spawnHellOrb(origin, aim, 25, false);
+              const aim = predictTargetAim(origin, targetPos.clone().add(new THREE.Vector3(0, 1.1, 0)), 26);
+              spawnHellOrb(origin, aim, 26, false);
             }
           }
         } else if (e.type === 'CERBERUS' || e.type === 'SWORDSMACHINE') {
@@ -3903,8 +4376,8 @@
                 e.vel.z = dirXZ.z * 29;
               } else {
                 const origin = e.mesh.position.clone().add(new THREE.Vector3(0, 2.0, 0));
-                const aim = targetPos.clone().add(new THREE.Vector3(0, 1.1, 0)).sub(origin);
-                spawnHellOrb(origin, aim, 27, true);
+                const aim = predictTargetAim(origin, targetPos.clone().add(new THREE.Vector3(0, 1.1, 0)), 28);
+                spawnHellOrb(origin, aim, 28, true);
               }
             }
           }
@@ -4280,29 +4753,157 @@
     }
 
     // ============================================================================
-    // 13. WEAPON COOLDOWNS, CHARGE GAUGES & VIEWMODEL ANIMATION
+    // 14. INTERACTIVE RETRO-CRT TERMINAL [TAB / T] (STAGES, ARSENAL, ITEMS)
     // ============================================================================
-    function updateWeaponsAndCooldowns(dt) {
-      if (fireCooldown > 0) fireCooldown -= dt;
+    const terminalScreenEl = document.getElementById('terminal-screen');
+    const terminalBodyEl = document.getElementById('terminal-body');
+    let activeTermTab = 'stages';
 
-      if (isHoldingRMB) {
-        rmbCharge = Math.min(1.0, rmbCharge + dt * 1.15);
+    function toggleTerminal(forceOpen = null) {
+      const shouldOpen = forceOpen !== null ? forceOpen : gameState === 'PLAYING';
+      if (shouldOpen && gameState === 'PLAYING') {
+        gameState = 'TERMINAL';
+        terminalScreenEl.style.display = 'flex';
+        if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
+        renderTerminalTab(activeTermTab);
+      } else if (!shouldOpen && gameState === 'TERMINAL') {
+        gameState = 'PLAYING';
+        terminalScreenEl.style.display = 'none';
+        renderer.domElement.requestPointerLock();
       }
+    }
+
+    function renderTerminalTab(tab) {
+      activeTermTab = tab;
+      document.querySelectorAll('.term-tab-btn[data-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+
+      if (tab === 'stages') {
+        terminalBodyEl.innerHTML = `
+          <div style="color:#00ff88; margin-bottom:8px;">SELECT ANY STAGE TO WARP IMMEDIATELY (BEST SAVED RANK DISPLAYED):</div>
+          <div class="term-grid">
+            ${STAGES.map((st, idx) => {
+              const best = stageBestRanks[st.id] || 'NONE';
+              const isCurrent = idx === currentStageIndex;
+              return `
+                <div class="term-card ${isCurrent ? 'selected' : ''}" onclick="warpToStage(${idx})">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="term-card-title" style="color:${isCurrent ? '#ffcc00' : '#00ff88'};">${st.code}: ${st.name}</span>
+                    <span style="font-size:12px; padding:2px 6px; border:1px solid #ffcc00; color:#ffcc00; border-radius:3px;">RANK: ${best}</span>
+                  </div>
+                  <div style="font-size:10.5px; color:#ff6a00; margin:3px 0;">${st.layer}</div>
+                  <div class="term-card-desc">${st.desc}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (tab === 'weapons') {
+        terminalBodyEl.innerHTML = `
+          <div style="color:#00ff88; margin-bottom:8px;">TOGGLE STANDARD / ALTERNATE WEAPONS, SELECT ARM, OR SANDBOX MODIFIERS:</div>
+          <div class="term-grid">
+            <div class="term-card ${slotAlternate[1] ? 'selected' : ''}" onclick="slotAlternate[1]=!slotAlternate[1]; rebuildWeaponViewmodels(); renderTerminalTab('weapons');">
+              <div class="term-card-title">[1] ${slotAlternate[1] ? 'SLAB REVOLVER (ALT)' : 'STANDARD REVOLVER'}</div>
+              <div class="term-card-desc">Toggle between rapid Standard Revolver and heavy high-damage Slab Revolver.</div>
+            </div>
+            <div class="term-card ${slotAlternate[2] ? 'selected' : ''}" onclick="slotAlternate[2]=!slotAlternate[2]; rebuildWeaponViewmodels(); renderTerminalTab('weapons');">
+              <div class="term-card-title">[2] ${slotAlternate[2] ? 'IMPACT JACKHAMMER (ALT)' : 'STANDARD SHOTGUN'}</div>
+              <div class="term-card-desc">Toggle between 10-pellet Shotgun and velocity-scaled pneumatic Jackhammer.</div>
+            </div>
+            <div class="term-card ${slotAlternate[3] ? 'selected' : ''}" onclick="slotAlternate[3]=!slotAlternate[3]; rebuildWeaponViewmodels(); renderTerminalTab('weapons');">
+              <div class="term-card-title">[3] ${slotAlternate[3] ? 'SAWBLADE LAUNCHER (ALT)' : 'STANDARD NAILGUN'}</div>
+              <div class="term-card-desc">Toggle between rapid Nailgun and ricocheting Sawblade Launcher.</div>
+            </div>
+            ${ARM_DATA.map((a, idx) => `
+              <div class="term-card ${currentArmIndex === idx ? 'selected' : ''}" onclick="currentArmIndex=${idx}; armForearm.material.color.setHex(${a.hex}); armFist.material.color.setHex(${a.hex}); renderTerminalTab('weapons');">
+                <div class="term-card-title">ARM: ${a.name}</div>
+                <div class="term-card-desc">${idx === 0 ? 'Parries projectiles & boosts shotgun pellets.' : idx === 1 ? 'Heavy punch + hold F for red Shockwave.' : 'Left-click spawns selected item/enemy.'}</div>
+              </div>
+            `).join('')}
+            <div class="term-card ${cheats.noCooldowns ? 'selected' : ''}" onclick="cheats.noCooldowns=!cheats.noCooldowns; renderTerminalTab('weapons');">
+              <div class="term-card-title">NO COOLDOWNS: ${cheats.noCooldowns ? 'ON' : 'OFF'}</div>
+              <div class="term-card-desc">Instant Railcannon, infinite Coins, zero fire delay.</div>
+            </div>
+            <div class="term-card ${cheats.godMode ? 'selected' : ''}" onclick="cheats.godMode=!cheats.godMode; renderTerminalTab('weapons');">
+              <div class="term-card-title">GOD MODE: ${cheats.godMode ? 'ON' : 'OFF'}</div>
+              <div class="term-card-desc">V1 takes zero damage from any source.</div>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'items') {
+        const itemsList = Object.entries(ITEM_DEFINITIONS);
+        const enemyTypes = ['FILTH', 'STRAY', 'SCHISM', 'MAURICE', 'CERBERUS', 'SWORDSMACHINE', 'STREETCLEANER', 'DRONE', 'VIRTUE', 'V2', 'GABRIEL'];
+        terminalBodyEl.innerHTML = `
+          <div style="color:#00ff88; margin-bottom:6px;">SPAWN ITEMS, POWER-UPS &amp; PLUSHIES:</div>
+          <div class="term-grid">
+            ${itemsList.map(([key, val]) => `
+              <div class="term-card" onclick="terminalSpawnItem('${key}')">
+                <div class="term-card-title">${val.label}</div>
+                <div class="term-card-desc">${val.pickupable ? 'Pickupable [F/R] & Throwable.' : 'Instant Power-Up Orb on contact.'}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="color:#ff3b3b; margin:12px 0 6px;">SPAWN ENEMIES &amp; BOSSES:</div>
+          <div class="term-grid">
+            ${enemyTypes.map((et) => `
+              <div class="term-card" onclick="terminalSpawnEnemy('${et}')">
+                <div class="term-card-title">${et}</div>
+                <div class="term-card-desc">Spawn ${et} in front of V1.</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    window.warpToStage = function (idx) {
+      currentStageIndex = idx;
+      stageRestarts = 0;
+      startNewRun(false);
+    };
+
+    window.terminalSpawnItem = function (type) {
+      const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+      const pos = player.pos.clone().addScaledVector(forward, 4.5);
+      pos.y = Math.max(1.0, pos.y + 1.0);
+      spawnWorldItem(type, pos);
+      toggleTerminal(false);
+    };
+
+    window.terminalSpawnEnemy = function (type) {
+      const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+      const pos = player.pos.clone().addScaledVector(forward, 10.0);
+      pos.y = type === 'MAURICE' || type === 'DRONE' || type === 'VIRTUE' || type === 'GABRIEL' ? 7.0 : 0.5;
+      spawnEnemy(type, pos);
+      toggleTerminal(false);
+    };
+
+    document.querySelectorAll('.term-tab-btn[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => renderTerminalTab(btn.dataset.tab));
+    });
+
+    function updateWeaponsAndCooldowns(dt) {
+      if (fireCooldown > 0) fireCooldown = Math.max(0, fireCooldown - dt);
 
       if (coinsAvailable < 4) {
         coinRechargeTimer += dt;
-        if (coinRechargeTimer >= 3.2) {
+        if (coinRechargeTimer >= 2.2) {
           coinRechargeTimer = 0;
           coinsAvailable++;
         }
       }
 
-      if (nailgunHeat > 0 && fireCooldown <= 0) {
+      if (railgunCharge < 1.0) {
+        railgunCharge = Math.min(1.0, railgunCharge + dt / 12.0);
+      }
+
+      if (nailgunHeat > 0 && !(currentSlot === 3 && !slotAlternate[3] && slotVariants[3] === 1 && fireCooldown > 0)) {
         nailgunHeat = Math.max(0, nailgunHeat - dt * 0.35);
       }
 
-      if (railgunCharge < 1.0) {
-        railgunCharge = Math.min(1.0, railgunCharge + dt / 14.0);
+      if (isHoldingRMB) {
+        rmbCharge = Math.min(1.0, rmbCharge + dt * 1.35);
       }
 
       if (rocketsFrozen) {
@@ -4327,169 +4928,38 @@
         }
       }
 
-      // Dynamic Torch Light if holding Torch
-      if (heldItem && heldItem.type === 'TORCH') {
-        torchLight.intensity = 2.4;
-        torchLight.position.copy(camera.position);
-      } else {
-        torchLight.intensity = 0;
+      if (stylePoints > 0) {
+        stylePoints = Math.max(0, stylePoints - dt * 24);
       }
 
-      const speed = Math.hypot(player.vel.x, player.vel.z);
-      bobTimer += dt * (player.grounded && speed > 1.5 ? speed * 0.68 : 1.5);
-
-      weaponRecoil = Math.max(0, weaponRecoil - dt * 1.4);
+      // Weapon Viewmodel Bobbing, Recoil & Spin
+      const horizSpeed = Math.hypot(player.vel.x, player.vel.z);
+      if (player.grounded && horizSpeed > 1.5) {
+        bobTimer += dt * horizSpeed * 0.75;
+      }
+      weaponRecoil = Math.max(0, weaponRecoil - dt * 1.8);
       weaponSpin = Math.max(0, weaponSpin - dt * 22);
 
-      const bobX = Math.cos(bobTimer * 0.5) * 0.016;
-      const bobY = Math.abs(Math.sin(bobTimer)) * -0.018;
+      weaponRig.position.set(
+        Math.cos(bobTimer * 0.5) * 0.015,
+        Math.abs(Math.sin(bobTimer)) * -0.018,
+        weaponRecoil
+      );
+      primaryWeaponHolder.rotation.x = weaponRecoil * 0.7 - weaponSpin;
 
-      weaponRig.position.set(bobX, bobY, weaponRecoil * 0.45);
-      weaponRig.rotation.x = weaponRecoil * 0.95 - weaponSpin;
-
+      // Left Arm Punch Animation
       if (punchTimer > 0) {
         punchTimer -= dt;
-        const progress = 1 - punchTimer / 0.24;
-        const thrust = Math.sin(progress * Math.PI);
-        leftArmGroup.position.set(-0.42 + thrust * 0.25, -0.35 + thrust * 0.14, -0.15 - thrust * 0.72);
-        if (punchTimer <= 0 && !heldItem) leftArmGroup.visible = false;
-      } else if (heldItem) {
-        leftArmGroup.visible = true;
-        leftArmGroup.position.set(-0.46, -0.38, -0.32);
-      }
-
-      if (stylePoints > 0) {
-        stylePoints = Math.max(0, stylePoints - (18 + getStyleRankIndex() * 6) * dt);
+        const punchFrac = Math.sin((1 - punchTimer / 0.24) * Math.PI);
+        leftArmGroup.position.set(-0.35 + punchFrac * 0.25, -0.35 + punchFrac * 0.12, -0.15 - punchFrac * 0.55);
+        if (punchTimer <= 0 && !heldItem) {
+          leftArmGroup.visible = false;
+        }
+      } else {
+        leftArmGroup.position.set(-0.48, -0.45, -0.15);
       }
     }
 
-    // ============================================================================
-    // 14. INTERACTIVE RETRO-CRT TERMINAL [TAB / T]
-    // ============================================================================
-    const terminalScreenEl = document.getElementById('terminal-screen');
-    const terminalBodyEl = document.getElementById('terminal-body');
-    let activeTermTab = 'weapons';
-
-    function toggleTerminal(forceOpen = null) {
-      const shouldOpen = forceOpen !== null ? forceOpen : gameState === 'PLAYING';
-      if (shouldOpen && gameState === 'PLAYING') {
-        gameState = 'TERMINAL';
-        terminalScreenEl.style.display = 'flex';
-        if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
-        renderTerminalTab(activeTermTab);
-      } else if (!shouldOpen && gameState === 'TERMINAL') {
-        gameState = 'PLAYING';
-        terminalScreenEl.style.display = 'none';
-        renderer.domElement.requestPointerLock();
-      }
-    }
-
-    function renderTerminalTab(tab) {
-      activeTermTab = tab;
-      document.querySelectorAll('.term-tab-btn[data-tab]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.tab === tab);
-      });
-
-      if (tab === 'weapons') {
-        terminalBodyEl.innerHTML = `
-          <div style="color:#00ff88; margin-bottom:8px;">CLICK ANY SLOT TO TOGGLE STANDARD / ALTERNATE WEAPON, OR SELECT ARM:</div>
-          <div class="term-grid">
-            <div class="term-card ${slotAlternate[1] ? 'selected' : ''}" onclick="slotAlternate[1]=!slotAlternate[1]; rebuildWeaponViewmodels(); renderTerminalTab('weapons');">
-              <div class="term-card-title">[1] ${slotAlternate[1] ? 'SLAB REVOLVER (ALT)' : 'STANDARD REVOLVER'}</div>
-              <div class="term-card-desc">Toggle between rapid Standard Revolver and heavy high-damage Slab Revolver.</div>
-            </div>
-            <div class="term-card ${slotAlternate[2] ? 'selected' : ''}" onclick="slotAlternate[2]=!slotAlternate[2]; rebuildWeaponViewmodels(); renderTerminalTab('weapons');">
-              <div class="term-card-title">[2] ${slotAlternate[2] ? 'IMPACT JACKHAMMER (ALT)' : 'STANDARD SHOTGUN'}</div>
-              <div class="term-card-desc">Toggle between 10-pellet Shotgun and velocity-scaled pneumatic Jackhammer.</div>
-            </div>
-            <div class="term-card ${slotAlternate[3] ? 'selected' : ''}" onclick="slotAlternate[3]=!slotAlternate[3]; rebuildWeaponViewmodels(); renderTerminalTab('weapons');">
-              <div class="term-card-title">[3] ${slotAlternate[3] ? 'SAWBLADE LAUNCHER (ALT)' : 'STANDARD NAILGUN'}</div>
-              <div class="term-card-desc">Toggle between rapid Nailgun and ricocheting Sawblade Launcher.</div>
-            </div>
-            ${ARM_DATA.map((a, idx) => `
-              <div class="term-card ${currentArmIndex === idx ? 'selected' : ''}" onclick="currentArmIndex=${idx}; armForearm.material.color.setHex(${a.hex}); armFist.material.color.setHex(${a.hex}); renderTerminalTab('weapons');">
-                <div class="term-card-title">ARM: ${a.name}</div>
-                <div class="term-card-desc">${idx === 0 ? 'Parries projectiles & boosts shotgun pellets.' : idx === 1 ? 'Heavy punch + hold F for red Shockwave.' : 'Left-click spawns selected item/enemy.'}</div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (tab === 'items') {
-        const itemsList = Object.entries(ITEM_DEFINITIONS);
-        terminalBodyEl.innerHTML = `
-          <div style="color:#00ff88; margin-bottom:8px;">CLICK TO SPAWN ITEM IN FRONT OF V1 (ALSO SETS SPAWNER ARM):</div>
-          <div class="term-grid">
-            ${itemsList.map(([key, val]) => `
-              <div class="term-card" onclick="terminalSpawnItem('${key}')">
-                <div class="term-card-title">${val.label}</div>
-                <div class="term-card-desc">${val.pickupable ? 'Pickupable [F/R] & Throwable.' : 'Instant Power-Up Orb on contact.'}</div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (tab === 'enemies') {
-        const enemyTypes = ['FILTH', 'STRAY', 'SCHISM', 'MAURICE', 'CERBERUS', 'SWORDSMACHINE', 'STREETCLEANER', 'DRONE', 'VIRTUE'];
-        terminalBodyEl.innerHTML = `
-          <div style="color:#00ff88; margin-bottom:8px;">CLICK TO SPAWN HOSTILE IN ARENA (ALSO SETS SPAWNER ARM):</div>
-          <div class="term-grid">
-            ${enemyTypes.map((et) => `
-              <div class="term-card" onclick="terminalSpawnEnemy('${et}')">
-                <div class="term-card-title">${et}</div>
-                <div class="term-card-desc">Spawn ${et} into the Cyber Grind arena.</div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (tab === 'cheats') {
-        terminalBodyEl.innerHTML = `
-          <div class="term-grid">
-            <div class="term-card ${cheats.noCooldowns ? 'selected' : ''}" onclick="cheats.noCooldowns=!cheats.noCooldowns; renderTerminalTab('cheats');">
-              <div class="term-card-title">NO WEAPON COOLDOWNS: ${cheats.noCooldowns ? 'ON' : 'OFF'}</div>
-              <div class="term-card-desc">Instant Railcannon, infinite Coins, zero fire delay.</div>
-            </div>
-            <div class="term-card ${cheats.infiniteStamina ? 'selected' : ''}" onclick="cheats.infiniteStamina=!cheats.infiniteStamina; renderTerminalTab('cheats');">
-              <div class="term-card-title">INFINITE STAMINA: ${cheats.infiniteStamina ? 'ON' : 'OFF'}</div>
-              <div class="term-card-desc">Unlimited Dashes at all times.</div>
-            </div>
-            <div class="term-card ${cheats.godMode ? 'selected' : ''}" onclick="cheats.godMode=!cheats.godMode; renderTerminalTab('cheats');">
-              <div class="term-card-title">GOD MODE: ${cheats.godMode ? 'ON' : 'OFF'}</div>
-              <div class="term-card-desc">V1 takes zero damage from any source.</div>
-            </div>
-            <div class="term-card" onclick="enemies.slice().forEach(e=>killEnemy(e,true)); renderTerminalTab('cheats');">
-              <div class="term-card-title" style="color:#ff3b3b;">KILL ALL ENEMIES</div>
-              <div class="term-card-desc">Instantly obliterate all active hostiles.</div>
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    window.terminalSpawnItem = function (key) {
-      cheats.selectedSpawnerEntity = key;
-      const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
-      const pos = player.pos.clone().addScaledVector(forward, 3.5);
-      pos.y += 1.2;
-      spawnWorldItem(key, pos);
-      toggleTerminal(false);
-    };
-
-    window.terminalSpawnEnemy = function (type) {
-      cheats.selectedSpawnerEntity = type;
-      const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
-      const pos = player.pos.clone().addScaledVector(forward, 6.5);
-      if (type === 'MAURICE' || type === 'DRONE' || type === 'VIRTUE') pos.y += 6.0;
-      spawnEnemy(type, pos);
-      toggleTerminal(false);
-    };
-
-    document.querySelectorAll('.term-tab-btn[data-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => renderTerminalTab(btn.dataset.tab));
-    });
-    document.getElementById('btn-close-terminal').addEventListener('click', () => toggleTerminal(false));
-
-    // ============================================================================
-    // 15. RUN MANAGEMENT & MAIN LOOP
-    // ============================================================================
     function clearAllDynamicEntities() {
       enemies.forEach((e) => scene.remove(e.mesh));
       enemies.length = 0;
@@ -4515,9 +4985,15 @@
       }
     }
 
-    function startNewRun() {
+    function startNewRun(isRestart = false) {
       sfx.init();
       clearAllDynamicEntities();
+
+      if (isRestart) stageRestarts++;
+      else stageRestarts = 0;
+
+      const stageCfg = STAGES[currentStageIndex];
+      buildStageGeometry(stageCfg);
 
       player.pos.set(0, 4, 24);
       player.vel.set(0, 0, 0);
@@ -4547,8 +5023,10 @@
       dualWieldCount = 1;
 
       stylePoints = 0;
+      totalStageStyle = 0;
       score = 0;
       kills = 0;
+      stageTime = 0;
       wave = 1;
       waveTransitionTimer = 0;
       styleFeedEl.innerHTML = '';
@@ -4560,6 +5038,7 @@
 
       document.getElementById('title-screen').style.display = 'none';
       terminalScreenEl.style.display = 'none';
+      document.getElementById('tally-screen').style.display = 'none';
       document.getElementById('death-screen').style.display = 'none';
       hudEl.style.display = 'block';
 
@@ -4567,16 +5046,89 @@
       renderer.domElement.requestPointerLock();
     }
 
+    function openHellElevator() {
+      if (elevatorOpen) return;
+      elevatorOpen = true;
+      sfx.playParryClang();
+      if (elevatorPortalMesh) {
+        elevatorPortalMesh.material.color.setHex(0xffcc00);
+        elevatorPortalMesh.material.opacity = 0.92;
+      }
+      if (elevatorBeaconLight) elevatorBeaconLight.intensity = 3.5;
+      addStyle(250, '+STAGE CLEARED // HELL ELEVATOR OPEN', '#ffcc00');
+    }
+
+    function triggerStageComplete() {
+      gameState = 'TALLY';
+      hudEl.style.display = 'none';
+      if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
+
+      const st = STAGES[currentStageIndex];
+      const timeRank = stageTime <= st.timeTarget ? 'S' : stageTime <= st.timeTarget * 1.35 ? 'A' : stageTime <= st.timeTarget * 1.75 ? 'B' : 'C';
+      const killsRank = kills >= 1 ? 'S' : 'D';
+      const styleRank = totalStageStyle >= st.styleTarget ? 'S' : totalStageStyle >= st.styleTarget * 0.7 ? 'A' : totalStageStyle >= st.styleTarget * 0.4 ? 'B' : 'C';
+
+      let finalRank = 'B';
+      if (timeRank === 'S' && killsRank === 'S' && styleRank === 'S' && stageRestarts === 0) {
+        finalRank = 'P';
+      } else if (timeRank === 'S' && styleRank === 'S') {
+        finalRank = 'S';
+      } else if ((timeRank === 'S' || timeRank === 'A') && (styleRank === 'S' || styleRank === 'A')) {
+        finalRank = 'A';
+      } else if (timeRank === 'C' || styleRank === 'C') {
+        finalRank = 'C';
+      }
+
+      const rankOrder = { D: 1, C: 2, B: 3, A: 4, S: 5, P: 6 };
+      if (!stageBestRanks[st.id] || rankOrder[finalRank] > rankOrder[stageBestRanks[st.id]]) {
+        stageBestRanks[st.id] = finalRank;
+      }
+
+      const rankColors = { P: '#ffcc00', S: '#ff1e27', A: '#ff6a00', B: '#f1c40f', C: '#2ecc71', D: '#8a9ba8' };
+      document.getElementById('tally-stage-title').textContent = `${st.code}: ${st.name} // COMPLETE`;
+      document.getElementById('tally-time-val').textContent = formatStageTime(stageTime);
+      document.getElementById('tally-time-rank').textContent = timeRank;
+      document.getElementById('tally-time-rank').style.color = rankColors[timeRank];
+
+      document.getElementById('tally-kills-val').textContent = kills;
+      document.getElementById('tally-kills-rank').textContent = killsRank;
+      document.getElementById('tally-kills-rank').style.color = rankColors[killsRank];
+
+      document.getElementById('tally-style-val').textContent = totalStageStyle;
+      document.getElementById('tally-style-rank').textContent = styleRank;
+      document.getElementById('tally-style-rank').style.color = rankColors[styleRank];
+
+      document.getElementById('tally-restarts-val').textContent = stageRestarts === 0 ? '0 (P-RANK ELIGIBLE)' : `${stageRestarts}`;
+      const finalEl = document.getElementById('tally-final-rank');
+      finalEl.textContent = finalRank === 'P' ? 'P-RANK' : finalRank;
+      finalEl.style.color = rankColors[finalRank];
+
+      document.getElementById('tally-screen').style.display = 'flex';
+    }
+
     function triggerPlayerDeath() {
       gameState = 'DEAD';
       hudEl.style.display = 'none';
-      document.getElementById('death-stats').textContent = `WAVE ${wave} // KILLS: ${kills} // SCORE: ${score}`;
+      const st = STAGES[currentStageIndex];
+      document.getElementById('death-stats').textContent = `${st.code}: ${st.name} // KILLS: ${kills} // SCORE: ${score}`;
       document.getElementById('death-screen').style.display = 'flex';
       if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
     }
 
-    document.getElementById('btn-start').addEventListener('click', startNewRun);
-    document.getElementById('btn-restart-death').addEventListener('click', startNewRun);
+    document.getElementById('btn-start').addEventListener('click', () => startNewRun(false));
+    document.getElementById('btn-restart-death').addEventListener('click', () => startNewRun(true));
+    document.getElementById('btn-next-stage').addEventListener('click', () => {
+      currentStageIndex = (currentStageIndex + 1) % STAGES.length;
+      startNewRun(false);
+    });
+    document.getElementById('btn-replay-stage').addEventListener('click', () => startNewRun(false));
+    document.getElementById('btn-tally-terminal').addEventListener('click', () => {
+      document.getElementById('tally-screen').style.display = 'none';
+      gameState = 'TERMINAL';
+      terminalScreenEl.style.display = 'flex';
+      renderTerminalTab('stages');
+    });
+    document.getElementById('btn-close-terminal').addEventListener('click', () => toggleTerminal(false));
 
     document.getElementById('opt-sens').addEventListener('input', (e) => {
       mouseSensitivity = parseFloat(e.target.value);
@@ -4607,18 +5159,24 @@
         if (hitstopTimer > 0) {
           hitstopTimer -= rawDt;
         } else {
+          stageTime += rawDt;
           updatePlayer(rawDt);
           updateEnemies(rawDt);
           updateEntities(rawDt);
           updateWeaponsAndCooldowns(rawDt);
 
-          if (enemies.length === 0) {
-            waveTransitionTimer += rawDt;
-            if (waveTransitionTimer >= 1.5) {
-              waveTransitionTimer = 0;
-              wave++;
-              addStyle(150, `+WAVE ${wave} CLEARED`, '#00f0ff');
-              spawnWave(wave);
+          if (enemies.length === 0 && !elevatorOpen) {
+            const stageObj = STAGES[currentStageIndex];
+            if (!stageObj.endless && wave >= stageObj.waves.length) {
+              openHellElevator();
+            } else {
+              waveTransitionTimer += rawDt;
+              if (waveTransitionTimer >= 1.5) {
+                waveTransitionTimer = 0;
+                wave++;
+                addStyle(150, `+WAVE ${wave} CLEARED`, '#00f0ff');
+                spawnWave(wave);
+              }
             }
           }
         }
